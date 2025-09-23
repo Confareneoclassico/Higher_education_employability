@@ -19,8 +19,8 @@
 | `institution` | Name of the higher education institution. | String | Institutional websites, ranking databases. |
 | `country` | Country where the institution is located. | String | Institutional websites. |
 | `city` | City where the institution is located. | String | Institutional websites. |
-| `rank2022` | Institution’s global ranking (2022). | String (categorical range or exact rank) | QS/Times Higher Education rankings. |
-| `rank2020` | Institution’s global ranking (2020). | String (categorical range or exact rank) | QS/Times Higher Education rankings. |
+| `rank2022` | Institution’s global ranking (2022). | String (categorical range or exact rank) | QS Higher Education rankings. |
+| `rank2020` | Institution’s global ranking (2020). | String (categorical range or exact rank) | QS Higher Education rankings. |
 | `erscore`, `errank` | Employer reputation score and rank. | String | Ranking database methodology. |
 | `aoscore`, `aorank` | Academic reputation score and rank. | String | Ranking database methodology. |
 | `pescore`, `perank` | Publications / research-related score and rank. | String | Ranking database methodology. |
