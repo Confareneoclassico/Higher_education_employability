@@ -1,7 +1,7 @@
 # Metadata Supporting File – data_with_absolute_costs_fixed.csv
 
 ## 1. General Information
-- **Title of dataset**: University Costs, Living Expenses, and Rankings Dataset  
+- **Title of dataset**: University Costs, Living Expenses, and QS Employability Rankings Dataset  
 - **File name**: `data_with_absolute_costs_fixed.csv`  
 - **Number of records**: 549  
 - **Number of variables**: 60  
@@ -21,12 +21,12 @@
 | `city` | City where the institution is located. | String | Institutional websites. |
 | `rank2022` | Institution’s global ranking (2022). | String (categorical range or exact rank) | QS Higher Education rankings. |
 | `rank2020` | Institution’s global ranking (2020). | String (categorical range or exact rank) | QS Higher Education rankings. |
-| `erscore`, `errank` | Employer reputation score and rank. | String | Ranking database methodology. |
-| `aoscore`, `aorank` | Academic reputation score and rank. | String | Ranking database methodology. |
-| `pescore`, `perank` | Publications / research-related score and rank. | String | Ranking database methodology. |
-| `ecscore`, `ecrank` | Citations / research excellence score and rank. | String | Ranking database methodology. |
-| `gescore`, `gerank` | Graduate employability score and rank. | String | Ranking database methodology. |
-| `score6` | Composite score (methodology-dependent). | String | Ranking database. |
+| `erscore`, `errank` | Employer reputation score and rank. | String | QS Ranking database methodology. |
+| `aoscore`, `aorank` | Academic reputation score and rank. | String | QS Ranking database methodology. |
+| `pescore`, `perank` | Publications / research-related score and rank. | String | QS Ranking database methodology. |
+| `ecscore`, `ecrank` | Citations / research excellence score and rank. | String | QS Ranking database methodology. |
+| `gescore`, `gerank` | Graduate employability score and rank. | String | QS Ranking database methodology. |
+| `score6` | Composite score (methodology-dependent). | String | QS Ranking database. |
 | `bachelornational_min_usd`, `bachelornational_max_usd`, `bachelornational_avg_usd` | Annual tuition fees for bachelor programs (domestic students), in USD. | Float | University fee schedules (converted). |
 | `masternational_min_usd`, `masternational_max_usd`, `masternational_avg_usd` | Annual tuition fees for master programs (domestic students), in USD. | Float | University fee schedules (converted). |
 | `bachelorinternational_min_usd`, `bachelorinternational_max_usd`, `bachelorinternational_avg_usd` | Annual tuition fees for bachelor programs (international students), in USD. | Float | University fee schedules (converted). |
