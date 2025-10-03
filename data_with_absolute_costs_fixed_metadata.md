@@ -31,6 +31,7 @@
 | `masternational_min_usd`, `masternational_max_usd`, `masternational_avg_usd` | Annual tuition fees for master programs (domestic students), in USD. | Float | University fee schedules (converted). |
 | `bachelorinternational_min_usd`, `bachelorinternational_max_usd`, `bachelorinternational_avg_usd` | Annual tuition fees for bachelor programs (international students), in USD. | Float | University fee schedules (converted). |
 | `masterinternational_min_usd`, `masterinternational_max_usd`, `masterinternational_avg_usd` | Annual tuition fees for master programs (international students), in USD. | Float | University fee schedules (converted). |
+| `source` | Primary source of tuition/cost data. | String | Institutional reports, Numbeo, exchange-rate sources. |
 | `costoflivingindex` | Numbeo cost of living index (city-level). | Float/String | Numbeo (www.numbeo.com). |
 | `rentindex` | Numbeo rent index (city-level). | Float/String | Numbeo. |
 | `costoflivingplusrentindex` | Numbeo combined cost of living + rent index. | Float/String | Numbeo. |
@@ -42,17 +43,10 @@
 | `housing_2br_city_min_usd`, `housing_2br_city_max_usd`, `housing_2br_city_avg_usd` | Monthly cost of 2-bedroom apartments in city centers, in USD. | Float | Numbeo. |
 | `housing_2br_suburb_min_usd`, `housing_2br_suburb_max_usd`, `housing_2br_suburb_avg_usd` | Monthly cost of 2-bedroom apartments outside city center, in USD. | Float | Numbeo. |
 | `usd_rate` | Exchange rate used to convert local currency to USD. | Float | XE.com / OANDA. |
-| `source` | Primary source of tuition/cost data. | String | Institutional reports, Numbeo, exchange-rate sources. |
 | `currency` | Local currency of original data before conversion. | String | Institutional websites, Numbeo. |
-| `clean_errank`, `errank_num` | Cleaned numeric versions of employer rank. | Integer | Derived from `errank`. |
-| `rank_midpoint2022`, `rank_midpoint2020` | Midpoint of ranking ranges. | Float | Derived field. |
-| `ba_nat_fees_log` | Log-transformed national bachelor fees (USD). | Float | Derived field. |
-| `rank_sq` | Squared rank value. | Integer | Derived field. |
-| `fees_housing` | Combined estimate of tuition + housing costs. | Float | Derived. |
-| `fees_housing_log` | Log-transformed tuition + housing costs. | Float | Derived. |
-| `Unnamed: 57` | Empty placeholder column (no data). | Null | N/A. |
 | `absolute_col_usd_2023_min`, `absolute_col_usd_2023_max` | Estimated minimum and maximum cost of living in USD (2023). | Float | Numbeo, adjusted to USD. |
-
+| `absolute_col_usd_2023_min`, `absolute_col_usd_2023_max` | Estimated minimum and maximum cost of living in USD (2023). | Float | Numbeo, adjusted to USD. |
+| `pub_funding1` | Share of public funding in European Higher Education Institutes. | Float | ETER (https://eter-project.com/data/data-for-download-and-visualisations/database). |
 ---
 
 ## 3. Notes
