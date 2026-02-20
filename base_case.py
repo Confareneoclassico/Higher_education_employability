@@ -5,7 +5,7 @@ sensitivity indices computation using SALib.
 """
 
 import pandas as pd
-from scipy.stats import qmc
+from scipy.stats import qmc, kendalltau
 import numpy as np
 import random
 import matplotlib.pyplot as plt
@@ -328,15 +328,17 @@ def perform_sobol_analysis(problem, Y, feature_names):
 def model_function_for_sobol(X, df):
     """
     Model function that computes the correlation for given input parameters (for Sobol analysis).
+    Returns two correlation measures: Pearson and Kendall.
     
     Args:
         X (numpy.ndarray): Input parameter matrix (n_samples x n_features).
         df (pandas.DataFrame): University dataset.
     
     Returns:
-        numpy.ndarray: Array of correlation values.
+        dict: Dictionary with 'pearson' and 'kendall' arrays.
     """
-    correlations = []
+    pearson_correlations = []
+    kendall_correlations = []
     num_universities = len(df)
     
     mean_types = ['arithmetic', 'geometric']
@@ -393,18 +395,22 @@ def model_function_for_sobol(X, df):
             )
             employability_scores.append(employability_score)
             
-        # pd.DataFrame(employability_scores).to_csv(str(isi)+'_employability_scores.csv', index=False)
-        # pd.DataFrame(costs).to_csv(str(isi)+'_costs.csv', index=False)
+        pearson_corr = np.corrcoef(costs, employability_scores)[0, 1]
+        if np.isnan(pearson_corr):
+            pearson_corr = 0.0
+        pearson_correlations.append(pearson_corr)
         
-        # Calculate correlation
-        correlation = np.corrcoef(costs, employability_scores)[0, 1]
-        if np.isnan(correlation):
-            correlation = 0.0
-        correlations.append(correlation)
-        
-        # import pdb; pdb.set_trace()  # Debugging point to inspect variables if needed
+        # Calculate Kendall's tau
+        kendall_tau, _ = kendalltau(costs, employability_scores)
+        if np.isnan(kendall_tau):
+            kendall_tau = 0.0
+        kendall_correlations.append(kendall_tau)
     
-    return np.array(correlations)
+    # Return both correlation measures
+    return {
+        'pearson': np.array(pearson_correlations),
+        'kendall': np.array(kendall_correlations)
+    }
 
 def visualize_sobol_results(sobol_results_df, output_filename='./Figures/sobol_sensitivity.png'):
     """
@@ -486,18 +492,31 @@ def visualize_sensitivity_comparison(rf_results, sobol_results_df, output_filena
     plt.close()
     
 # Add this function to create convergence plots
-def plot_sobol_convergence(problem, df, max_samples=1024, min_samples=64):
+def plot_sobol_convergence(problem, df, max_samples=1024, min_samples=64, correlation_type='pearson'):
     """
     Creates convergence plots for Sobol indices with confidence intervals.
+    
+    Args:
+        problem (dict): Problem definition for SALib.
+        df (pandas.DataFrame): University dataset.
+        max_samples (int): Maximum number of samples for convergence.
+        min_samples (int): Minimum number of samples for convergence.
+        correlation_type (str): Type of correlation to analyze ('pearson', 'kendall').
+    
+    Returns:
+        tuple: (sample_sizes, final_results)
     """
     sample_sizes = []
     s1_history = {name: {'values': [], 'conf': []} for name in problem['names']}
     st_history = {name: {'values': [], 'conf': []} for name in problem['names']}
     
     # Generate all samples at maximum size first
-    print(f"\nGenerating maximum sample size first: {max_samples}")
+    print(f"\nGenerating maximum sample size first: {max_samples} for {correlation_type} correlation")
     max_param_values = sample(problem, max_samples, calc_second_order=True, scramble=False)
-    max_Y = model_function_for_sobol(max_param_values, df)
+    
+    # Get all correlation measures
+    all_correlations = model_function_for_sobol(max_param_values, df)
+    max_Y = all_correlations[correlation_type]
     
     current_size = min_samples
     while current_size <= max_samples:
@@ -509,7 +528,7 @@ def plot_sobol_convergence(problem, df, max_samples=1024, min_samples=64):
         Y = max_Y[:current_size*38]
         
         # Compute Sobol indices with confidence intervals
-        sobol_indices = sobol.analyze(problem, Y, print_to_console=False)
+        sobol_indices = sobol.analyze(problem, Y, print_to_console=False, calc_second_order=True)
         
         # Store results with confidence intervals
         sample_sizes.append(current_size)
@@ -538,7 +557,7 @@ def plot_sobol_convergence(problem, df, max_samples=1024, min_samples=64):
     ax1.set_xscale('log', base=2)
     ax1.set_xlabel('Number of samples')
     ax1.set_ylabel('First-order index (S1) ± 95% CI')
-    ax1.set_title('First-order Sobol Indices Convergence')
+    ax1.set_title(f'First-order Sobol Indices Convergence ({correlation_type.capitalize()} Correlation)')
     ax1.grid(True, alpha=0.3)
     ax1.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
 
@@ -553,11 +572,11 @@ def plot_sobol_convergence(problem, df, max_samples=1024, min_samples=64):
     ax2.set_xscale('log', base=2)
     ax2.set_xlabel('Number of samples')
     ax2.set_ylabel('Total-order index (ST) ± 95% CI')
-    ax2.set_title('Total-order Sobol Indices Convergence')
+    ax2.set_title(f'Total-order Sobol Indices Convergence ({correlation_type.capitalize()} Correlation)')
     ax2.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig('./Figures/sobol_convergence_enhanced.png', dpi=300, bbox_inches='tight')
+    plt.savefig(f'./Figures/sobol_convergence_{correlation_type}.png', dpi=300, bbox_inches='tight')
     plt.close()
     
     # Return the final results (for max_samples) with confidence intervals
@@ -568,7 +587,7 @@ def plot_sobol_convergence(problem, df, max_samples=1024, min_samples=64):
         'ST_conf': {name: st_history[name]['conf'][-1] for name in problem['names']}
     }
     
-    return sample_sizes, final_results
+    return sample_sizes, final_results, all_correlations
         
 # Define the number of simulations
 NUM_SIMULATIONS = 2**13 #2**10 # Single simulation size for both analyses
@@ -599,7 +618,9 @@ if __name__ == "__main__":
         'erscore', 'aoscore', 'pescore', 'ecscore', 'gescore'  # Exclude each component
     ]
     
-    crl = []
+    pearson_correlations = []
+    kendall_correlations = []
+    all_input_params = []  # Ensure this is defined
 
     for i in range(NUM_SIMULATIONS):
         if i % 128 == 0:
@@ -681,31 +702,53 @@ if __name__ == "__main__":
         # pd.DataFrame(simulated_employability_scores_array).to_csv('simulated_employability_scores.csv', index=False)
 
         # Calculate correlation
-        correlation = np.corrcoef(simulated_costs_array, simulated_employability_scores_array)[0, 1]
-        crl.append(correlation)
+        pearson_corr = np.corrcoef(simulated_costs_array, simulated_employability_scores_array)[0, 1]
+        if np.isnan(pearson_corr):
+            pearson_corr = 0.0
+        pearson_correlations.append(pearson_corr)
+        
+        # Calculate Kendall's tau
+        kendall_tau, _ = kendalltau(simulated_costs_array, simulated_employability_scores_array)
+        if np.isnan(kendall_tau):
+            kendall_tau = 0.0
+        kendall_correlations.append(kendall_tau)
 
-
-    # Random Forest sensitivity analysis on crl
-    input_params_array = np.array(all_input_params)
+    # Store all correlation measures in a dictionary
+    correlation_data = {
+        'pearson': np.array(pearson_correlations),
+        'kendall': np.array(kendall_correlations)
+    }
     
-    correlation_values = np.array(crl)
-    pd.DataFrame(correlation_values).to_csv('correlation_values.csv', index=False)
+    # Save all correlation values
+    for corr_type in ['pearson', 'kendall']:
+        pd.DataFrame(correlation_data[corr_type]).to_csv(f'{corr_type}_correlation_values.csv', index=False)
+    
+    # Random Forest sensitivity analysis for each correlation type
+    sensitivity_results_all = {}
+    
+    # Prepare input parameters array
+    input_params_array = np.array(all_input_params)
+    input_params_array = input_params_array.reshape(input_params_array.shape[0], -1)
+    pd.DataFrame(input_params_array).to_csv('input_params.csv', index=False)
     
     feature_names_rf = ['tuition', 'living', 'housing',
                         'student_type_idx', 'degree_level_idx', 'housing_type_idx',
                         'mean_type_idx', 'weights_er', 'weights_ao',
                         'weights_pe', 'weights_ec', 'weights_ge',
                         'exclude_idx', 'imputation_er', 'imputation_ao',
-                        'imputation_pe', 'imputation_ec', 'imputation_ge']
+                        'imputation_pe', 'imputation_ec', 'imputation_ge']  # 18 features
     
-    input_params_array = input_params_array.reshape(input_params_array.shape[0], -1)
-    pd.DataFrame(input_params_array).to_csv('input_params.csv', index=False)
-    sensitivity_rf = perform_sensitivity_analysis(input_params_array, crl, feature_names_rf)
-    # import pdb; pdb.set_trace()  # Debugging point to inspect variables if needed
-    
-    print("\nRandom Forest Sensitivity Analysis for linear correlation:")
-    print("=" * 60)
-    print(sensitivity_rf)
+    # Perform sensitivity analysis for each correlation type
+    for corr_type in ['pearson', 'kendall']:
+        sensitivity_rf = perform_sensitivity_analysis(input_params_array, correlation_data[corr_type], feature_names_rf)
+        sensitivity_results_all[corr_type] = sensitivity_rf
+        
+        print(f"\nRandom Forest Sensitivity Analysis for {corr_type.upper()} correlation:")
+        print("=" * 60)
+        print(sensitivity_rf)
+        
+        # Save results
+        sensitivity_rf.to_csv(f"random_forest_sensitivity_{corr_type}.csv", index=False)
 
     # ============================================================================
     # SOBOL SENSITIVITY ANALYSIS
@@ -727,79 +770,112 @@ if __name__ == "__main__":
         'bounds': [[0, 1] for _ in range(num_dimensions)]  # All variables are normalized to [0,1]
     }
     
-    # Run convergence analysis
-    sample_sizes, final_results = plot_sobol_convergence(
-        problem, df, max_samples=NUM_SIMULATIONS, min_samples=2**6
-    )
+    # Dictionary to store results for all correlation types
+    sobol_results_all = {}
+    convergence_data_all = {}
     
-    # Extract the final results (for max_samples=1024)
-    final_size_index = len(sample_sizes) - 1
-    sobol_results_df = pd.DataFrame({
-        'Feature': problem['names'],
-        'S1': [final_results['S1'][name] for name in problem['names']],
-        'S1_conf': [final_results['S1_conf'][name] for name in problem['names']],
-        'ST': [final_results['ST'][name] for name in problem['names']],
-        'ST_conf': [final_results['ST_conf'][name] for name in problem['names']]
-    }).sort_values('ST', ascending=False)
+    # Run Sobol analysis for each correlation type
+    correlation_types = ['pearson', 'kendall']
     
-    print("\nSobol Sensitivity Analysis Results:")
-    print("=" * 60)
-    print(f"{'Feature':<20} {'S1':<10} {'S1_conf':<10} {'ST':<10} {'ST_conf':<10}")
-    print("-" * 60)
-    for _, row in sobol_results_df.iterrows():
-        print(f"{row['Feature']:<20} {row['S1']:<10.4f} {row['S1_conf']:<10.4f} {row['ST']:<10.4f} {row['ST_conf']:<10.4f}")
+    for corr_type in correlation_types:
+        print(f"\n{'='*60}")
+        print(f"Running Sobol analysis for {corr_type.upper()} correlation")
+        print('='*60)
+        
+        # Run convergence analysis for this correlation type
+        sample_sizes, final_results, all_correlations = plot_sobol_convergence(
+            problem, df, max_samples=NUM_SIMULATIONS, min_samples=2**6, 
+            correlation_type=corr_type
+        )
+        
+        # Store convergence data
+        convergence_data_all[corr_type] = {
+            'sample_sizes': sample_sizes,
+            'all_correlations': all_correlations
+        }
+        
+        # Extract the final results
+        sobol_results_df = pd.DataFrame({
+            'Feature': problem['names'],
+            'S1': [final_results['S1'][name] for name in problem['names']],
+            'S1_conf': [final_results['S1_conf'][name] for name in problem['names']],
+            'ST': [final_results['ST'][name] for name in problem['names']],
+            'ST_conf': [final_results['ST_conf'][name] for name in problem['names']]
+        }).sort_values('ST', ascending=False)
+        
+        sobol_results_all[corr_type] = sobol_results_df
+        
+        print(f"\nSobol Sensitivity Analysis Results ({corr_type.upper()} correlation):")
+        print("=" * 60)
+        print(f"{'Feature':<20} {'S1':<10} {'S1_conf':<10} {'ST':<10} {'ST_conf':<10}")
+        print("-" * 60)
+        for _, row in sobol_results_df.iterrows():
+            print(f"{row['Feature']:<20} {row['S1']:<10.4f} {row['S1_conf']:<10.4f} {row['ST']:<10.4f} {row['ST_conf']:<10.4f}")
     
     # ============================================================================
-    # COMPARISON AND VISUALIZATION
+    # COMPARISON AND VISUALIZATION FOR ALL CORRELATION TYPES
     # ============================================================================
     print("\nGenerating comparison visualizations...")
     
-    # Create individual Sobol visualization
-    visualize_sobol_results(sobol_results_df)
+    # Create visualizations for each correlation type
+    for corr_type in correlation_types:
+        # Create individual Sobol visualization
+        visualize_sobol_results(sobol_results_all[corr_type], 
+                               output_filename=f'./Figures/sobol_sensitivity_{corr_type}.png')
+        
+        # Create comparison visualization
+        visualize_sensitivity_comparison(sensitivity_results_all[corr_type], 
+                                        sobol_results_all[corr_type],
+                                        output_filename=f'./Figures/sensitivity_comparison_{corr_type}.png')
     
-    # Create comparison visualization
-    visualize_sensitivity_comparison(sensitivity_rf, sobol_results_df)
-    
-    # Save results
-    sensitivity_rf.to_csv("random_forest_sensitivity_results.csv", index=False)
-    sobol_results_df.to_csv("sobol_sensitivity_results.csv", index=False)
-    # np.save("correlation_values.npy", np.array(crl))
-    # np.save("sobol_Y_values.npy", Y)
+    # Save all Sobol results
+    for corr_type in correlation_types:
+        sobol_results_all[corr_type].to_csv(f"sobol_sensitivity_{corr_type}.csv", index=False)
     
     print("\nAnalysis complete!")
     print("Results saved to:")
-    print("- random_forest_sensitivity_results.csv")
-    print("- sobol_sensitivity_results.csv")
-    # print("- correlation_values.npy")
-    # print("- sobol_Y_values.npy")
-    print("- sobol_sensitivity.png")
-    print("- sensitivity_comparison.png")
+    for corr_type in correlation_types:
+        print(f"- random_forest_sensitivity_{corr_type}.csv")
+        print(f"- sobol_sensitivity_{corr_type}.csv")
+        print(f"- {corr_type}_correlation_values.csv")
+        print(f"- ./Figures/sobol_sensitivity_{corr_type}.png")
+        print(f"- ./Figures/sensitivity_comparison_{corr_type}.png")
     
-    # Additional analysis: Print top 5 most influential parameters for both methods
-    print("\nTop 5 most influential parameters:")
-    print("\nRandom Forest (by importance):")
-    print("-" * 40)
-    top_5_rf = sensitivity_rf.head(5)
-    for i, (_, row) in enumerate(top_5_rf.iterrows(), 1):
-        print(f"{i}. {row['Feature']}: {row['Importance']:.4f}")
+    # Additional analysis: Print statistics for all correlation types
+    for corr_type in correlation_types:
+        print(f"\n{corr_type.upper()} correlation statistics:")
+        print("-" * 40)
+        print(f"Mean correlation: {np.mean(correlation_data[corr_type]):.4f}")
+        print(f"Std correlation: {np.std(correlation_data[corr_type]):.4f}")
+        print(f"Min correlation: {np.min(correlation_data[corr_type]):.4f}")
+        print(f"Max correlation: {np.max(correlation_data[corr_type]):.4f}")
+        
+        # Plot distribution for each correlation type
+        plt.figure(figsize=(10, 6))
+        plt.hist(correlation_data[corr_type], bins=30, color='skyblue', edgecolor='black', alpha=0.7)
+        plt.title(f'Distribution of {corr_type.capitalize()} Correlation Values')
+        plt.xlabel(f'{corr_type.capitalize()} Correlation')
+        plt.ylabel('Frequency')
+        plt.grid(True, linestyle='--', alpha=0.6)
+        plt.tight_layout()
+        plt.savefig(f'./Figures/{corr_type}_output.png', dpi=300, bbox_inches='tight')
+        plt.close()
     
-    print("\nSobol (by total-order index):")
-    print("-" * 40)
-    top_5_sobol = sobol_results_df.head(5)
-    for i, (_, row) in enumerate(top_5_sobol.iterrows(), 1):
-        print(f"{i}. {row['Feature']}: ST = {row['ST']:.4f} ± {row['ST_conf']:.4f}")
+    # Print top 5 most influential parameters for all methods and correlation types
+    print("\n" + "="*60)
+    print("TOP 5 MOST INFLUENTIAL PARAMETERS SUMMARY")
+    print("="*60)
     
-    print(f"\nMonte Carlo correlation statistics:")
-    print(f"Mean correlation: {np.mean(crl):.4f}")
-    print(f"Std correlation: {np.std(crl):.4f}")
-    print(f"Min correlation: {np.min(crl):.4f}")
-    print(f"Max correlation: {np.max(crl):.4f}")
-
-    plt.figure(figsize=(10, 6))
-    plt.hist(correlation_values, bins=30, color='skyblue', edgecolor='black')
-    plt.title('Distribution of Correlation Values (Output Variable)')
-    plt.xlabel('Correlation')
-    plt.ylabel('Frequency')
-    plt.grid(True, linestyle='--', alpha=0.6)
-    plt.tight_layout()
-    plt.savefig('./Figures/output.png', dpi=300, bbox_inches='tight')
+    for corr_type in correlation_types:
+        print(f"\n{corr_type.upper()} CORRELATION:")
+        print("\nRandom Forest (by importance):")
+        print("-" * 40)
+        top_5_rf = sensitivity_results_all[corr_type].head(5)
+        for i, (_, row) in enumerate(top_5_rf.iterrows(), 1):
+            print(f"{i}. {row['Feature']}: {row['Importance']:.4f}")
+        
+        print("\nSobol (by total-order index):")
+        print("-" * 40)
+        top_5_sobol = sobol_results_all[corr_type].head(5)
+        for i, (_, row) in enumerate(top_5_sobol.iterrows(), 1):
+            print(f"{i}. {row['Feature']}: ST = {row['ST']:.4f} ± {row['ST_conf']:.4f}")
