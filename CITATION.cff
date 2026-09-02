@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article below."
+title: "Higher_education_employability: data and code"
+authors:
+  - family-names: "Lo Piano"
+    given-names: "Samuele"
+    # orcid: "https://orcid.org/XXXX-XXXX-XXXX-XXXX"
+  - family-names: "Scandurra"
+    given-names: "Rosario"
+  - family-names: "Theben"
+    given-names: "Alexandra"
+  - family-names: "Saltelli"
+    given-names: "Andrea"
+repository-code: "https://github.com/Confareneoclassico/Higher_education_employability"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Fragile by construction: cost, employability, and the manufactured authority of university rankings"
+  journal: "Studies in Higher Education"
+  year: 2026
+  authors:
+    - family-names: "Lo Piano"
+      given-names: "Samuele"
+    - family-names: "Scandurra"
+      given-names: "Rosario"
+    - family-names: "Theben"
+      given-names: "Alexandra"
+    - family-names: "Saltelli"
+      given-names: "Andrea"
+  # doi: "10.XXXX/XXXXX"   # add on acceptance, together with volume/pages

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.bak*
+outputs/*_n[0-9]*
+outputs/*_legacy*
+Figures/*_n[0-9]*
+Figures/*_legacy*

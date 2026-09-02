@@ -1,0 +1,22 @@
+# Requirements for the cost-employability GSA repository.
+# Derived from the actual third-party import surface of:
+#   he_gsa_core.py, run_analysis.py, audit_data_quality.py,
+#   exclusion_violin_figures.py, tools/merge_public_funding.py
+# (normalize_encoding.py is stdlib-only).
+#
+# Floors reflect API usage, not habit:
+#   SALib >= 1.4.7   : SALib.sample.sobol.sample with the scramble kwarg
+#   seaborn >= 0.13  : violinplot hue=/legend=False API used in the SM figures
+#   scipy >= 1.7     : scipy.stats.qmc.Sobol
+# Verified working up to numpy 2.4 / pandas 3.0 / SALib 1.5.2 (Sep 2026).
+# For the Zenodo-archived release, replace floors with the exact versions of
+# the environment that produced the canonical outputs (pip freeze).
+
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+matplotlib>=3.7
+cycler>=0.11          # matplotlib dependency, but imported directly in he_gsa_core.py
+scikit-learn>=1.3
+SALib>=1.4.7
+seaborn>=0.13
