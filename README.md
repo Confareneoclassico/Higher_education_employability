@@ -69,9 +69,3 @@ protocol (Supporting Material A1). Consult the providers' terms before
 downstream reuse of the raw source variables. See
 `data/data_with_absolute_costs_fixed_metadata.md` for variable definitions
 and the record of data repairs.
-
-## Releasing
-
-Zenodo integration must be toggled on for this repository **before** the
-release tag is created; the tag is the last step after all changes are
-merged and `requirements.txt` is pinned from the producing environment.
