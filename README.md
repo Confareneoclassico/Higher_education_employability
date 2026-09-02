@@ -7,7 +7,7 @@ Data and code for:
 > Samuele Lo Piano, Rosario Scandurra, Alexandra Theben, Andrea Saltelli.
 > *Studies in Higher Education* (in review, 2026).
 
-[![DOI](Zenodo badge — added at first release)](…)
+[![DOI](https://zenodo.org/badge/1062534616.svg)](https://doi.org/10.5281/zenodo.17288033)
 
 ## Overview
 
