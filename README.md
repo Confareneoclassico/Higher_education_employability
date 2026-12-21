@@ -28,6 +28,7 @@ employability score under every specification (mean ≈ −0.20).
     run_analysis.py               driver: --subset {global,anglo_saxon,continental,funding}
     audit_data_quality.py         data-quality gate (run before any analysis)
     exclusion_violin_figures.py   SM Figures A1/A6/A10 + per-category statistics
+    imputation_check.py           imputed vs available-case composite (SM A1)
     tools/                        provenance utilities (ETER merge, encoding fix)
     data/                         dataset, metadata, funding merge report
     outputs/                      canonical run outputs (committed)
@@ -58,6 +59,7 @@ must reproduce the first 64 rows of
 | `run_analysis.py --subset continental` | SM Figure A7; SM Table A3; SM Figures A8–A9 |
 | `run_analysis.py --subset funding` | SM Figure A11; SM Table A4; SM Figures A12–A13 |
 | `exclusion_violin_figures.py --subset all` | SM Figures A1, A6, A10 |
+| `imputation_check.py` | SM Section A1: imputed vs available-case comparison (about two minutes) |
 
 ## Data provenance and licensing
 

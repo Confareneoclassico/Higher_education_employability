@@ -13,9 +13,10 @@
 - **Geographic coverage**: Global (universities from multiple countries and cities)
 - **Temporal coverage**: QS Graduate Employability Rankings: 2022 edition
   (`rank2022` and component scores); `rank2020` from the 2020 edition.
-  Tuition fees: 2024–2025 academic-year fee schedules, collected via the
-  AI-assisted protocol described in SM A1 and converted at period-average
-  2024–2025 exchange rates (`usd_rate`). Cost-of-living and housing:
+  Tuition fees: collected with Claude (Anthropic) in October 2025 via the
+  AI-assisted protocol described in SM A1; the recorded fee schedules do not
+  all refer to the same academic year (see SM A1). Converted at
+  period-average 2024–2025 exchange rates (`usd_rate`). Cost-of-living and housing:
   Numbeo estimates (2025 collection) deflated to a **2023 monetary
   reference year** using country-specific headline CPI for 2023–2024
   (World Bank WDI); see `absolute_col_usd_2023_*`. Public funding shares:
@@ -49,10 +50,10 @@
 | `masterinternational_{min,max,avg}_usd` | Annual master tuition, international students, USD. | Float | University fee schedules (converted). |
 | `source` | Primary source of the tuition/cost record (incl. "institutional estimates" flag). | String | See Supporting Material A1. |
 | `costoflivingindex`, `rentindex`, `costoflivingplusrentindex`, `groceriesindex`, `restaurantpriceindex`, `localpurchasingpowerindex` | Numbeo city-level indices (New York = 100). | Float/String | Numbeo (www.numbeo.com). |
-| `housing_studio_city_{min,max,avg}_usd` | Monthly studio rent, city centre, USD. | Integer | Numbeo. |
-| `housing_1br_suburb_{min,max,avg}_usd` | Monthly 1-bedroom rent, outside centre, USD. | Integer | Numbeo. |
-| `housing_2br_city_{min,max,avg}_usd` | Monthly 2-bedroom rent, city centre, USD. | Integer | Numbeo. |
-| `housing_2br_suburb_{min,max,avg}_usd` | Monthly 2-bedroom rent, outside centre, USD. | Integer | Numbeo. |
+| `housing_studio_city_{min,max,avg}_usd` | Annual studio rent, city centre, USD. | Integer | Numbeo. |
+| `housing_1br_suburb_{min,max,avg}_usd` | Annual 1-bedroom rent, outside centre, USD. | Integer | Numbeo. |
+| `housing_2br_city_{min,max,avg}_usd` | Annual 2-bedroom rent, city centre, USD. | Integer | Numbeo. |
+| `housing_2br_suburb_{min,max,avg}_usd` | Annual 2-bedroom rent, outside centre, USD. | Integer | Numbeo. |
 | `usd_rate` | Exchange rate (USD per unit of local currency) used to convert fee data. Period-average market rates for the 2024–2025 academic year, rounded to ~2 significant figures; verified against the recorded JPY, KRW, GBP and ARS values. See SM A1. | Float | BIS / OECD Main Economic Indicators (per SM A1). |
 | `currency` | Local currency of the original data before conversion. | String | Institutional websites, Numbeo. |
 | `absolute_col_usd_2023_min`, `absolute_col_usd_2023_max` | Estimated monthly cost-of-living range, USD, 2023 reference year. | Float | Numbeo, deflated/converted. |
